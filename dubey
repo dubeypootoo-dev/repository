@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Green Fresh Harvest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#f2f2f2;
+}
+
+/* HEADER */
+header{
+    background:#1b5e20;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+/* NAVBAR */
+nav{
+    background:#2e7d32;
+    text-align:center;
+    padding:12px;
+    position:sticky;
+    top:0;
+}
+
+nav a{
+    color:white;
+    margin:10px;
+    cursor:pointer;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+/* PAGE */
+.page{ display:none; padding:40px; text-align:center;}
+.active{ display:block; }
+
+/* CARDS */
+.cards{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:20px;
+}
+
+.card{
+    background:white;
+    width:250px;
+    padding:15px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+.card img{
+    width:100%;
+    border-radius:10px;
+}
+
+/* FORM */
+input, select{
+    width:90%;
+    padding:10px;
+    margin:8px;
+}
+
+/* BUTTON */
+button{
+    background:#2e7d32;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+/* CART */
+.cart-item{
+    background:white;
+    margin:8px auto;
+    padding:10px;
+    width:260px;
+}
+
+/* FOOTER */
+footer{
+    background:#424242;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌿 Green Fresh Harvest 🌿</h1>
+<p>Fresh From Farm To Your Home | Uttar Pradesh</p>
+</header>
+
+<nav>
+<a onclick="show('home')">Home</a>
+<a onclick="show('products')">Products</a>
+<a onclick="show('gallery')">Gallery</a>
+<a onclick="show('cart')">Cart 🛒</a>
+<a onclick="show('register')">Register</a>
+<a onclick="show('login')">Login</a>
+<a onclick="show('admin')">Admin</a>
+<a onclick="show('contact')">Contact</a>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="page active">
+<h2>Welcome to Green Fresh Harvest</h2>
+<p>Fresh vegetables, fruits and grains directly from farmers.</p>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" class="page">
+<h2>Products</h2>
+
+<div class="cards" id="productList">
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1542838132-92c53300491e">
+<h3>Vegetables</h3>
+<p>₹40/kg</p>
+<button onclick="addCart('Vegetables',40)">Add to Cart</button>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1574226516831-e1dff420e38e">
+<h3>Fruits</h3>
+<p>₹60/kg</p>
+<button onclick="addCart('Fruits',60)">Add to Cart</button>
+</div>
+
+<div class="card">
+<img src="https://images.unsplash.com/photo-1603048297172-c92544798d5a">
+<h3>Grains</h3>
+<p>₹50/kg</p>
+<button onclick="addCart('Grains',50)">Add to Cart</button>
+</div>
+
+</div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" class="page">
+<h2>Farm Gallery</h2>
+<img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854" width="250">
+<img src="https://images.unsplash.com/photo-1464226184884-fa280b87c399" width="250">
+<img src="https://images.unsplash.com/photo-1471193945509-9ad0617afabf" width="250">
+</section>
+
+<!-- CART -->
+<section id="cart" class="page">
+<h2>Shopping Cart</h2>
+<div id="cartItems"></div>
+<h3 id="total">Total: ₹0</h3>
+<input placeholder="UPI ID (example@upi)" id="upi">
+<button onclick="checkout()">Pay Now</button>
+</section>
+
+<!-- REGISTER -->
+<section id="register" class="page">
+<h2>Farmer Registration</h2>
+<input placeholder="Name">
+<input placeholder="Mobile">
+<input placeholder="Village">
+<button onclick="alert('Registration Successful')">Register</button>
+</section>
+
+<!-- LOGIN -->
+<section id="login" class="page">
+<h2>Admin Login</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="admin" class="page">
+<h2>Admin Dashboard</h2>
+<input id="pname" placeholder="Product Name">
+<input id="pprice" placeholder="Price">
+<button onclick="addProduct()">Add Product</button>
+
+<ul id="adminList"></ul>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="page">
+<h2>Contact Us</h2>
+<p>Email: dubeybootoo@gmail.com</p>
+<p>Mobile: 9588789162</p>
+<p>Location: Uttar Pradesh, India</p>
+
+<p>
+Instagram | WhatsApp | LinkedIn | Line
+</p>
+</section>
+
+<footer>
+© 2026 Green Fresh Harvest
+</footer>
+
+<script>
+function show(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+/* CART */
+let total=0;
+
+function addCart(name,price){
+    total+=price;
+    let div=document.createElement("div");
+    div.className="cart-item";
+    div.innerHTML=name+" - ₹"+price+
+    " <button onclick='removeItem(this,"+price+")'>Remove</button>";
+    cartItems.appendChild(div);
+    update();
+}
+
+function removeItem(btn,price){
+    total-=price;
+    btn.parentElement.remove();
+    update();
+}
+
+function update(){
+    totalEl=document.getElementById("total");
+    totalEl.innerText="Total: ₹"+total;
+}
+
+function checkout(){
+    alert("✅ Payment Successful via UPI!");
+}
+
+/* LOGIN */
+function login(){
+    let u=user.value;
+    let p=pass.value;
+    if(u=="admin" && p=="1234"){
+        alert("Login success");
+        show('admin');
+    }else{
+        alert("Wrong login");
+    }
+}
+
+/* ADMIN ADD PRODUCT */
+function addProduct(){
+    let name=pname.value;
+    let price=pprice.value;
+
+    let card=document.createElement("div");
+    card.className="card";
+    card.innerHTML="<h3>"+name+"</h3><p>₹"+price+"</p><button onclick=\"addCart('"+name+"',"+price+")\">Add to Cart</button>";
+
+    productList.appendChild(card);
+}
+</script>
+
+</body>
+</html>
